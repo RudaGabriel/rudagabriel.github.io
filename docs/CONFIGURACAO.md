@@ -336,9 +336,10 @@ O site já está preparado para o AdSense (editor `pub-2042570332495044`):
 ├── privacidade.html      # Política de Privacidade
 ├── ads.txt               # Autorização de vendedores do AdSense
 ├── docs/                 # Capturas de tela, CONFIGURACAO.md e intermediario.js (Cloudflare)
-├── icones/               # Ícone do app (SVG original + PNGs) 
+├── icones/               # Ícone do app (SVG original + PNGs)
 ├── manifest.webmanifest  # Instalação na tela inicial (PWA)
 ├── CLAUDE.md             # Regras do projeto para o assistente (manter a documentação atualizada)
+├── .claude/              # Agentes (executor e revisor) e skill de verificação do assistente
 └── LICENSE               # Licença MIT
 ```
 
