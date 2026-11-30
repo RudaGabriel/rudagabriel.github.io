@@ -20,7 +20,7 @@ Procure erros de sintaxe, variáveis não definidas, caminhos errados e casos de
 
 Use o Opus para planejar. Delegue as tarefas menores e bem definidas aos agentes `executor` (Haiku) e `revisor` (Sonnet), que podem rodar em paralelo.
 
-As definições abaixo ainda não existem como arquivos. Para que o Claude Code as reconheça, cada uma deve ser salva no caminho indicado.
+Os arquivos abaixo estão no repositório, em `.claude/`. O texto aqui é a referência: se um deles mudar, atualize também esta seção.
 
 **`.claude/agents/executor.md`**
 
