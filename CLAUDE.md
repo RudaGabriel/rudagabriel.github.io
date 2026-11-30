@@ -2,6 +2,96 @@
 
 Projeto de **Ruda Gabriel** ([@RudaGabriel](https://github.com/RudaGabriel)). PWA estático (GitHub Pages, sem etapa de build), módulos ES e bibliotecas por CDN. Intermediário opcional na Cloudflare em `docs/intermediario.js` (o dono publica manualmente no Worker).
 
+## Ciclo de verificação
+
+Antes de entregar qualquer tarefa:
+
+1. Rode as verificações do projeto. Este projeto não tem lint, formatador nem suíte de testes automatizados; por isso, a verificação é:
+   - `node --check` em cada arquivo JavaScript alterado;
+   - o roteiro de Playwright do fluxo afetado, no celular (390 px) e no computador (1280 px), sem rolagem lateral (item 4 do checklist).
+   Se alguma dessas verificações não puder ser executada, diga isso explicitamente no resumo.
+2. Releia cada arquivo alterado e compare com o pedido original, ponto por ponto.
+3. Se algo falhar, corrija a causa (não só o sintoma) e volte ao passo 1.
+4. Só entregue quando tudo passar, com um resumo do que foi conferido e do que ficou pendente.
+
+Procure erros de sintaxe, variáveis não definidas, caminhos errados e casos de borda (vazio, nulo, zero, valor muito grande). Não declare sucesso sem ter executado a verificação. Se um mesmo erro se repetir, atualize a skill `verificar` com a checagem que teria evitado o erro.
+
+## Agentes e skill de verificação
+
+Use o Opus para planejar. Delegue as tarefas menores e bem definidas aos agentes `executor` (Haiku) e `revisor` (Sonnet), que podem rodar em paralelo.
+
+As definições abaixo ainda não existem como arquivos. Para que o Claude Code as reconheça, cada uma deve ser salva no caminho indicado.
+
+**`.claude/agents/executor.md`**
+
+```markdown
+---
+name: executor
+description: Executa uma tarefa pequena e bem definida
+model: haiku
+effort: max
+---
+
+Faça somente a tarefa pedida.
+
+Se o pedido estiver ambíguo, pare e pergunte antes de alterar qualquer coisa.
+
+Ao terminar, informe:
+- o que mudou (arquivos e trechos alterados);
+- o que falta ou não pôde ser feito, com o motivo.
+```
+
+**`.claude/agents/revisor.md`**
+
+```markdown
+---
+name: revisor
+description: Revisa o trabalho feito por outros agentes, apenas lendo e apontando problemas
+model: sonnet
+effort: max
+tools: Read, Grep, Glob
+---
+
+Você é um revisor somente leitura. Não edite, crie nem apague arquivos.
+
+Ao revisar:
+1. Compare o resultado com o pedido original, ponto por ponto.
+2. Procure bugs, casos de borda sem tratamento, erros de sintaxe e testes faltando.
+3. Para cada problema, informe o caminho do arquivo, a linha e a gravidade (crítico, importante ou menor).
+
+Se não houver problemas, diga isso explicitamente e liste o que foi conferido.
+```
+
+**`.claude/skills/verificar/SKILL.md`**
+
+```markdown
+---
+name: verificar
+description: Ciclo de verificação obrigatório antes de entregar qualquer tarefa
+---
+
+# Verificar antes de entregar
+
+Use esta skill antes de dar qualquer tarefa por concluída.
+
+## Passos
+
+1. Rode os testes do projeto. Este projeto não tem suíte automatizada: use `node --check` nos arquivos JavaScript alterados e o roteiro de Playwright do fluxo afetado (celular 390 px e computador 1280 px, sem rolagem lateral). Se não houver testes, diga isso explicitamente.
+2. Rode o lint ou o formatador do projeto. Este projeto não tem nenhum: diga isso explicitamente.
+3. Releia cada arquivo alterado e compare com o pedido original, ponto por ponto.
+4. Se algo falhar, corrija a causa (não só o sintoma) e volte ao passo 1.
+5. Só entregue quando tudo passar. Inclua um resumo do que foi conferido e do que ficou pendente.
+
+## Checagens extras
+
+- Procure erros de sintaxe, variáveis não definidas, caminhos errados e casos de borda (vazio, nulo, zero, valor muito grande).
+- Não declare sucesso sem ter executado a verificação.
+
+## Manutenção
+
+Se um mesmo erro se repetir, atualize esta skill com a verificação que teria evitado o erro.
+```
+
 ## Idioma e textos
 
 - Responder ao dono **sempre em português do Brasil**; código, comentários e mensagens de commit também em pt-BR.
