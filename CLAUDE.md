@@ -18,7 +18,13 @@ Procure erros de sintaxe, variáveis não definidas, caminhos errados e casos de
 
 ## Agentes e skill de verificação
 
-Use o Opus para planejar. Delegue as tarefas menores e bem definidas aos agentes `executor` (Haiku) e `revisor` (Sonnet), que podem rodar em paralelo.
+Divisão do trabalho (regra do dono — seguir sempre):
+
+- **Tarefas simples e mecânicas** (editar um trecho já definido, trocar a versão `?v=`, ajustar um texto, rodar `node --check`): delegar ao agente `executor`, que usa o Haiku.
+- **Tarefas que exigem algum raciocínio, mas não muito** (correção localizada, roteiro de Playwright, atualização de documentação): delegar ao Sonnet, chamando o `executor` com o modelo `sonnet`.
+- **Revisão**: delegar ao agente `revisor` (Sonnet, somente leitura).
+- **Tarefas que exigem raciocínio mais profundo** (planejamento, diagnóstico de erros difíceis, decisões de arquitetura, integração final e publicação): ficam com o assistente principal (Opus).
+- Agentes com tarefas independentes podem rodar em paralelo. O assistente principal confere o resultado de cada agente antes de publicar.
 
 Os arquivos abaixo estão no repositório, em `.claude/`. O texto aqui é a referência: se um deles mudar, atualize também esta seção.
 
@@ -27,7 +33,7 @@ Os arquivos abaixo estão no repositório, em `.claude/`. O texto aqui é a refe
 ```markdown
 ---
 name: executor
-description: Executa uma tarefa pequena e bem definida
+description: Executa uma tarefa simples, pequena e bem definida (Haiku por padrão; Sonnet quando exigir um pouco mais de raciocínio)
 model: haiku
 effort: max
 ---

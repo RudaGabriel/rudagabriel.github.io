@@ -1,6 +1,6 @@
 ---
 name: executor
-description: Executa uma tarefa pequena e bem definida
+description: Executa uma tarefa simples, pequena e bem definida (Haiku por padrão; Sonnet quando exigir um pouco mais de raciocínio)
 model: haiku
 effort: max
 ---
