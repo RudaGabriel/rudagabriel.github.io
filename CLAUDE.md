@@ -121,6 +121,10 @@ Se um mesmo erro se repetir, atualize esta skill com a verificação que teria e
 5. **Publicar**: commit → push na branch de trabalho → PR → marcar como pronto → **merge automático** (preferência do dono).
 6. Mudou `docs/intermediario.js`? Trocar a constante `VERSAO`, **avisar o dono** que é preciso colar o código novo no Worker da Cloudflare. Mudou a regra de resultados? Trocar a versão da chave de cache (`produtoN/`, `buscaN/`).
 
+## Pendências
+
+- **Auditoria visual** (adiada pelo dono): achados e protótipo em `docs/pendencias/auditoria-visual.md`. Não implementar sem a aprovação dele.
+
 ## Segurança (nunca violar)
 
 - **Nunca** pedir, aceitar, guardar ou fazer commit de tokens, chaves ou senhas. Em `config-nuvem.js` ficam **somente chaves públicas**.
