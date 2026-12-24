@@ -883,6 +883,16 @@ async function rotaCosmosDireto(url, env, ctx, json) {
 	return json(r.status === 404 ? 404 : r.status === 429 ? 429 : 502, { erro: `cosmos ${r.status}`, detalhe: r.texto });
 }
 
+/* Versão do intermediário, informada em /status. Trocar a cada alteração deste arquivo. */
+const VERSAO = "20261224-02";
+
+/* Código de circulação interna da loja (prefixo 2): não identifica produto em base pública.
+   Mesma regra de produtos.js (codigoInterno). */
+function codigoInterno(c) {
+	if (/^\d{8}$/.test(c)) return c.startsWith("2");
+	return /^\d{12,14}$/.test(c) && /^0?2/.test(c.padStart(14, "0").slice(1));
+}
+
 export default {
 	async fetch(pedido, env, ctx) {
 		const origemPermitida = env.ORIGEM || "https://rudagabriel.github.io";
@@ -903,13 +913,15 @@ export default {
 		const origemPedido = `${url.protocol}//${url.host}`;
 		const gtin = (url.searchParams.get("gtin") || "").replace(/\D/g, "");
 		try {
+			// Antes de qualquer cache ou base: não gasta cota nem devolve resultado antigo errado
+			if (url.pathname !== "/status" && codigoInterno(gtin)) return json(404, { erro: "código interno da loja", gtin });
 			if (url.pathname === "/status") {
 				const bases = {};
 				for (const b of BASES) bases[b.id] = !b.ativa(env) ? "sem chave" : (await pausada(b.id)) ? "pausada até meia-noite" : "ativa";
 				// Buscadores de imagem (pelo código e pelo nome): os abertos sempre; o Brave só com a chave
 				bases["imagens-bing"] = "ativa"; bases["imagens-yandex"] = "ativa"; bases["imagens-duckduckgo"] = "ativa";
 				bases["imagens-brave"] = env.BRAVE_TOKEN ? "ativa" : "sem chave";
-				return json(200, { bases, origem: origemPermitida });
+				return json(200, { versao: VERSAO, bases, origem: origemPermitida });
 			}
 			if (url.pathname === "/produto") {
 				if (!/^\d{8,14}$/.test(gtin)) return json(400, { erro: "gtin inválido" });

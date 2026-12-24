@@ -17,7 +17,7 @@
    automática encontra de novo a foto pelo código.
    ========================================================= */
 
-import { intermediario, pausar } from "./produtos.js";
+import { codigoInterno, intermediario, pausar } from "./produtos.js";
 
 const BANCO = "cv2-fotos";
 const LOJA = "fotos";
@@ -316,7 +316,7 @@ const BASES_OFF = [
  */
 export async function fotosPorCodigo(codigo, { sinal } = {}) {
 	codigo = String(codigo || "").replace(/\s+/g, "");
-	if (!/^\d{8,14}$/.test(codigo)) return [];
+	if (!/^\d{8,14}$/.test(codigo) || codigoInterno(codigo)) return [];
 	const achadas = [];
 	let falhas = 0, total = 0;
 	const contar = p => { total++; return p.catch(() => { falhas++; }); };

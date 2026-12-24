@@ -9,7 +9,7 @@ import { criarSupabase } from "./nuvem/supabase.js";
 import { criarDropbox } from "./nuvem/dropbox.js";
 import { NUVEM } from "./config-nuvem.js";
 import { criarLeitor } from "./leitor.js";
-import { buscarNomeProduto, buscarNomesParecidos, buscarOpcoesNome, codigoConsultavel, linksPesquisaCodigo, nomeAbreviado } from "./produtos.js";
+import { buscarNomeProduto, buscarNomesParecidos, buscarOpcoesNome, codigoConsultavel, codigoInterno, linksPesquisaCodigo, nomeAbreviado } from "./produtos.js";
 import { lerDatas, criarCameraValidade } from "./validade.js";
 import { ligarInterfaceFoco } from "./foco.js";
 import { chaveFoto, carregarFotos, guardarFoto, apagarFoto, precisaBuscar, buscarFotoAutomatica, fotosPorCodigo, fotosPorNome, prepararFotoDaPessoa, aoCopiarFoto, copiarFotosPendentes } from "./fotos.js";
@@ -1382,7 +1382,7 @@ let buscaNome = null;
 async function sugerirNomeOnline(codigo, { substituir = false } = {}) {
 	if (!podeEditar() || estado.editandoId) return;
 	// Código fora das bases (não é EAN/UPC): não há resultado para ele
-	if (!codigoConsultavel(codigo)) { buscaNome?.abort(); limparNomeDeOutroCodigo(codigo); return; }
+	if (!codigoConsultavel(codigo) || codigoInterno(codigo)) { buscaNome?.abort(); limparNomeDeOutroCodigo(codigo); return; }
 	buscaNome?.abort();
 	const controle = new AbortController();
 	buscaNome = controle;
@@ -1594,6 +1594,12 @@ async function sugerirNomeManual() {
 		return;
 	}
 	if (!codigoConsultavel(codigo)) return toast("aviso", "Este código não corresponde a um produto comercial (EAN/UPC). Digite o nome.");
+	// Código da própria loja que não está na lista: nenhuma base conhece. Se estiver, o diálogo abaixo confirma a troca
+	if (codigoInterno(codigo) && !itensAtuais().some(i => i.codigoBarras === codigo)) {
+		limparNomeDeOutroCodigo(codigo);
+		el.nome.focus();
+		return toast("info", "Este é um <b>código interno da loja</b> e não consta nas bases públicas. Digite o nome do produto.", 5000);
+	}
 	sugerindoManual = true;
 	el.btnSugerirNome?.classList.add("carregando");
 	el.btnSugerirNome?.setAttribute("aria-busy", "true");
