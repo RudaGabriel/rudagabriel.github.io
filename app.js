@@ -1847,7 +1847,7 @@ const agendarBuscaFotos = debounce(() => {
 		if (!chave || vistos.has(chave) || tentadasNestaSessao.has(chave) || !precisaBuscar(estado.fotos.get(chave))) continue;
 		if (!gtinValido(item.codigoBarras)) continue; // só com o nome: busca manual (toque na miniatura)
 		vistos.add(chave);
-		filaFotos.push({ chave, item: { nome: item.nome, codigoBarras: item.codigoBarras } });
+		filaFotos.push({ chave, item: { codigoBarras: item.codigoBarras } });
 	}
 	processarFilaFotos();
 }, 600);
@@ -1862,7 +1862,7 @@ async function processarFilaFotos() {
 			tentadasNestaSessao.add(chave);
 			let achada = null;
 			try {
-				achada = await buscarFotoAutomatica(item);
+				achada = await buscarFotoAutomatica({ codigoBarras: item.codigoBarras });
 			} catch (e) {
 				// Base fora do ar ou limite de consultas: não grava "sem foto"; tenta de novo em alguns minutos
 				const falhas = (falhasFoto.get(chave) || 0) + 1;
@@ -3083,7 +3083,7 @@ const erroConvite = e => {
 };
 
 async function novoConvidado() {
-	if (!emNuvem() || !ehDono()) return toast("aviso", "Só o <b>dono da lista</b> pode convidar.");
+	if (!emNuvem() || !ehDono()) return toast("aviso", "Somente o <b>dono da lista</b> pode convidar.");
 	if (!temConvidadosNoServidor()) return toast("aviso", "Convidados ficam disponíveis nas listas do Google ou com código.");
 	if (estado.sync.protecao !== "protegida") return toast("aviso", "A proteção da lista ainda não está ativa no servidor. Tente novamente em instantes.");
 	if (estado.convidados.length >= 50) return toast("aviso", "Limite de 50 convidados. Remova algum para convidar outro.");
@@ -3099,7 +3099,7 @@ async function novoConvidado() {
 			showDenyButton: true,
 			showCancelButton: true,
 			confirmButtonText: "Pode editar",
-			denyButtonText: "Só visualizar",
+			denyButtonText: "Somente visualizar",
 			cancelButtonText: "Cancelar",
 			reverseButtons: true,
 			buttonsStyling: false,
@@ -3256,7 +3256,7 @@ async function acaoConvidado(evento) {
 	} else if (tipo === "remover") {
 		const ok = await confirmar({
 			titulo: "Remover convidado?",
-			html: `<b>${esc(c.nome)}</b> perderá o acesso à lista imediatamente (o servidor bloqueia). O link do convidado deixará de funcionar.`,
+			html: `<b>${esc(c.nome)}</b> perderá imediatamente o acesso concedido pelo convite. O link do convidado deixará de funcionar.`,
 			confirmar: "Remover",
 			icone: "warning",
 			perigo: true
@@ -3471,7 +3471,7 @@ function receberNomeLojaNuvem(config, { doServidor }) {
 
 async function configurarNomeLoja() {
 	if (emNuvem() && !ehDono()) {
-		toast("aviso", "Só o <b>dono da lista</b> pode mudar o nome da loja.");
+		toast("aviso", "Somente o <b>dono da lista</b> pode alterar o nome da loja.");
 		return;
 	}
 	if (emNuvem() && !podeEditar()) {
@@ -4283,9 +4283,9 @@ function atualizarDialogoSync() {
 				? "Você entrou com o código da lista: acesso somente para visualização. Para ter acesso completo, entre com a conta que criou a lista."
 			: estado.sync.convidado
 				? estado.sync.confirmado
-					? "Você é convidado. Só o dono da lista muda esta permissão — você é avisado quando ela mudar."
+					? "Você é convidado. Somente o dono da lista altera esta permissão — você é avisado quando ela mudar."
 					: "Aguardando a lista confirmar o seu convite…"
-				: "Você entrou como convidado. Só o dono da lista pode mudar esta permissão (enviando um novo link).";
+				: "Você entrou como convidado. Somente o dono da lista pode alterar esta permissão (enviando um novo link).";
 		el.syncPermitirEdicao.closest(".interruptor")?.classList.toggle("bloqueado", !dono);
 		// Só visualizando com o código: entrar como dono (lista protegida → código do dono; lista antiga → reivindicar)
 		el.btnSouDono.hidden = !(estado.sync.donoPendente && provAtual()?.recursos?.convidados);
@@ -4625,7 +4625,7 @@ function processarComando(valor) {
 	if (!emNuvem()) {
 		toast("aviso", "Conecte uma lista compartilhada primeiro (botão de sincronização).");
 	} else if (!ehDono()) {
-		toast("aviso", "Só o <b>dono da lista</b> pode mudar a permissão deste aparelho.");
+		toast("aviso", "Somente o <b>dono da lista</b> pode alterar a permissão deste aparelho.");
 	} else {
 		estado.sync = { ...estado.sync, modo: autorizar ? "edicao" : "leitura" };
 		armazenamento.gravar(CHAVE.sync, estado.sync);
@@ -4762,7 +4762,7 @@ function registrarEventos() {
 	el.btnFlash.addEventListener("click", alternarFlash);
 	el.btnTrocarCamera.addEventListener("click", async () => {
 		try {
-			if (!(await leitor?.trocarCamera())) toast("info", "Só há uma câmera disponível.");
+			if (!(await leitor?.trocarCamera())) toast("info", "Há somente uma câmera disponível.");
 		} catch (e) {
 			console.warn(e);
 			toast("erro", esc(leitor?.traduzirErro(e)?.mensagem || "Não foi possível trocar de câmera."));
@@ -4978,7 +4978,7 @@ function registrarEventos() {
 		if (!emNuvem()) return;
 		if (!ehDono()) {
 			el.syncPermitirEdicao.checked = estado.sync.modo !== "leitura";
-			return toast("aviso", "Só o <b>dono da lista</b> pode mudar a permissão deste aparelho.");
+			return toast("aviso", "Somente o <b>dono da lista</b> pode alterar a permissão deste aparelho.");
 		}
 		estado.sync = { ...estado.sync, modo: el.syncPermitirEdicao.checked ? "edicao" : "leitura" };
 		armazenamento.gravar(CHAVE.sync, estado.sync);

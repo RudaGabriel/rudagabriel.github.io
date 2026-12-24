@@ -506,13 +506,13 @@ async function pesquisarNaWeb(gtin, env) {
 		return { ...c, apoio };
 	}).sort((a, b) => b.apoio - a.apoio || a.nome.length - b.nome.length);
 	const melhor = pontuados[0];
-	// Foto: primeiro a imagem que CITA o código; senão, a de título mais parecido com o nome.
+	// Foto: somente a imagem que CITA o código; entre elas, a de título mais parecido com o nome.
 	// Imagem cujo endereço traz OUTRO código de barras é de outro produto (ex.: a versão "light"): nunca entra.
 	const pm = new Set(palavrasDe(melhor.nome));
 	const comFoto = candidatos
 		.filter(c => c.foto && !fotoSuspeita(c.foto, gtin))
 		.map(c => ({ c, cita: c.citaCodigo || citaCodigo(c.foto, gtin) ? 1 : 0, n: palavrasDe(c.nome).filter(p => pm.has(p)).length }))
-		.filter(x => x.cita || x.n >= 2)
+		.filter(x => x.cita)
 		.sort((a, b) => b.cita - a.cita || b.n - a.n)[0]?.c;
 	return {
 		nome: melhor.nome, marca: "", foto: comFoto?.foto || "",
@@ -621,8 +621,8 @@ const BASES_ABERTAS = new Set(["lojas", "upcitemdb", "cosmos-site", "web"]);
  *   para a pessoa escolher (botão ✨). Gasta 1 consulta de cada base com chave.
  */
 async function rotaProduto(gtin, env, ctx, origemPedido, json, todas = false) {
-	// "produto4/": resultados antigos (antes dos buscadores de imagem novos e das regras de nome) não valem mais
-	const chaveCache = `produto4${todas ? "t" : ""}/${gtin}`;
+	// "produto5/": resultados antigos (com foto que não citava o código) não valem mais
+	const chaveCache = `produto5${todas ? "t" : ""}/${gtin}`;
 	const emCache = await lerCache(chaveCache);
 	if (emCache) return json(emCache.status, await emCache.json());
 	const resultado = { gtin, nome: "", marca: "", foto: "", fonte: "", fonteFoto: "", fontes: [], nomes: [] };

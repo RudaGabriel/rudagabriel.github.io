@@ -488,45 +488,20 @@ export async function fotosPorNome(nome, { sinal, limite = 8, rapido = false } =
 }
 
 /**
- * Busca automática: primeiro pelo nome informado (só aceita nome bem parecido);
- * sem resultado, pelo código de barras.
- * @returns {Promise<{ src: string, origem: "codigo" | "nome", fonte: string } | null>}
+ * Busca automática: somente pelo código de barras. A busca pelo nome acontece
+ * apenas quando a pessoa pede.
+ * Falha de rede ou de limite é repassada: não significa "sem foto".
+ * @returns {Promise<{ src: string, origem: "codigo", fonte: string } | null>}
  */
 export async function buscarFotoAutomatica(item, { sinal } = {}) {
-	let falhou = null;
-	// O código de barras vem sempre primeiro (identifica o produto exato); o nome só se ele não achar
-	const codigoPrimeiro = !!item?.codigoBarras;
-	if (codigoPrimeiro) {
-		try {
-			const porCodigo = await fotosPorCodigo(item.codigoBarras, { sinal });
-			if (porCodigo[0]) return { ...porCodigo[0], origem: "codigo" };
-		} catch (e) {
-			if (sinal?.aborted) throw e;
-			falhou = e;
-		}
+	if (!item?.codigoBarras) return null;
+	try {
+		const porCodigo = await fotosPorCodigo(item.codigoBarras, { sinal });
+		return porCodigo[0] ? { ...porCodigo[0], origem: "codigo" } : null;
+	} catch (e) {
+		if (sinal?.aborted || e instanceof FalhaBusca) throw e;
+		throw new FalhaBusca(String(e?.message || e));
 	}
-	if (item?.nome) {
-		try {
-			const porNome = await fotosPorNome(item.nome, { sinal, limite: 4, rapido: true });
-			const melhor = porNome[0];
-			if (melhor && melhor.semelhanca >= NOME_CONFIAVEL) return { src: melhor.src, fonte: melhor.fonte, origem: "nome" };
-		} catch (e) {
-			if (sinal?.aborted) throw e;
-			falhou = e;
-		}
-	}
-	if (item?.codigoBarras && !codigoPrimeiro) {
-		try {
-			const porCodigo = await fotosPorCodigo(item.codigoBarras, { sinal });
-			if (porCodigo[0]) return { ...porCodigo[0], origem: "codigo" };
-		} catch (e) {
-			if (sinal?.aborted) throw e;
-			falhou = e;
-		}
-	}
-	// Alguma busca falhou (rede/limite): não afirma "não existe" — tenta de novo depois
-	if (falhou) throw falhou instanceof FalhaBusca ? falhou : new FalhaBusca(String(falhou?.message || falhou));
-	return null;
 }
 
 /* ---------- Foto da pessoa ---------- */

@@ -283,7 +283,7 @@ As fotos encontradas são baixadas **uma única vez** e guardadas no aparelho (I
 - `https://SEU-WORKER.workers.dev/busca?q=arroz tio joao` → produtos com foto encontrados pelo nome.
 - `https://SEU-WORKER.workers.dev/lojas?gtin=7898019864316` → o que cada loja respondeu (diagnóstico).
 
-> Depois de atualizar o código do Worker, as respostas antigas guardadas no cache são ignoradas automaticamente quando a regra muda (as chaves do cache têm versão: `produto4/`, `busca10/`). Respostas da mesma versão ficam guardadas por até 7 dias ("não encontrado": 1 dia).
+> Depois de atualizar o código do Worker, as respostas antigas guardadas no cache são ignoradas automaticamente quando a regra muda (as chaves do cache têm versão: `produto5/`, `busca10/`). Respostas da mesma versão ficam guardadas por até 7 dias ("não encontrado": 1 dia).
 
 O painel de teste da própria Cloudflare (aba **HTTP**) responde `{"erro":"origem"}` — é a proteção (só o app e a barra de endereço são aceitos). Teste pela barra de endereço.
 
@@ -335,7 +335,7 @@ O site já está preparado para o AdSense (editor `pub-2042570332495044`):
 ├── config-anuncios.js    # ID de editor e bloco de anúncio
 ├── privacidade.html      # Política de Privacidade
 ├── ads.txt               # Autorização de vendedores do AdSense
-├── docs/                 # Capturas de tela, CONFIGURACAO.md e intermediario.js (Cloudflare)
+├── docs/                 # Capturas de tela, banner (branding/), CONFIGURACAO.md e intermediario.js (Cloudflare)
 ├── icones/               # Ícone do app (SVG original + PNGs)
 ├── manifest.webmanifest  # Instalação na tela inicial (PWA)
 ├── CLAUDE.md             # Regras do projeto para o assistente (manter a documentação atualizada)
