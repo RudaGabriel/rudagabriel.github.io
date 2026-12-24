@@ -1594,10 +1594,8 @@ async function sugerirNomeManual() {
 		return;
 	}
 	if (!codigoConsultavel(codigo)) return toast("aviso", "Este código não corresponde a um produto comercial (EAN/UPC). Digite o nome.");
-	if (codigoInterno(codigo)) {
-		// Código da própria loja: somente a sua lista sabe o nome
-		const naLista = itensAtuais().slice().sort((a, b) => b.atualizadoEm - a.atualizadoEm).find(i => i.codigoBarras === codigo);
-		if (naLista) { aplicarNomeSugerido(naLista.nome); el.quantidade.focus(); return; }
+	// Código da própria loja que não está na lista: nenhuma base conhece. Se estiver, o diálogo abaixo confirma a troca
+	if (codigoInterno(codigo) && !itensAtuais().some(i => i.codigoBarras === codigo)) {
 		limparNomeDeOutroCodigo(codigo);
 		el.nome.focus();
 		return toast("info", "Este é um <b>código interno da loja</b> e não consta nas bases públicas. Digite o nome do produto.", 5000);
