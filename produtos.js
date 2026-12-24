@@ -13,6 +13,7 @@
    de lojas e UPCitemdb).
    Se nenhuma conhecer o código, o app oferece pesquisar na web
    (Google e Cosmos/Bluesoft) — ver linksPesquisaCodigo().
+   Códigos internos da loja (prefixo 2) não são consultados.
    Só o número do código de barras é enviado. Os resultados
    ficam guardados no aparelho para não consultar de novo.
    ========================================================= */
@@ -105,6 +106,15 @@ export function linksPesquisaCodigo(codigo) {
 
 /** Só códigos numéricos de produto (EAN-8, UPC-A, EAN-13, GTIN-14). */
 export const codigoConsultavel = codigo => /^\d{8,14}$/.test(String(codigo || ""));
+
+/** Código de circulação interna da loja (prefixo 2, como o das etiquetas de balança): não identifica
+ *  produto nas bases públicas e, por isso, não é consultado. Mesma regra de docs/intermediario.js. */
+export function codigoInterno(codigo) {
+	const c = String(codigo || "").replace(/\s+/g, "");
+	if (/^\d{8}$/.test(c)) return c.startsWith("2");
+	// GTIN-14: o 1º dígito indica a embalagem; o prefixo começa no 2º
+	return /^\d{12,14}$/.test(c) && /^0?2/.test(c.padStart(14, "0").slice(1));
+}
 
 /* ---------- Cache no aparelho ---------- */
 function lerCache() {
@@ -231,7 +241,8 @@ async function consultar(fonte, codigo, sinalExterno) {
  */
 export async function buscarNomeProduto(codigo, { sinal } = {}) {
 	codigo = String(codigo || "").trim();
-	if (!codigoConsultavel(codigo)) return null;
+	// Antes do cache: ignora nomes errados já guardados para códigos internos
+	if (!codigoConsultavel(codigo) || codigoInterno(codigo)) return null;
 
 	const guardado = lerCache()[codigo];
 	if (guardado && guardado.v === VERSAO_CACHE) {
@@ -281,7 +292,7 @@ export async function buscarNomeProduto(codigo, { sinal } = {}) {
 const opcoesGuardadas = new Map(); // só nesta sessão
 export async function buscarOpcoesNome(codigo, { sinal } = {}) {
 	codigo = String(codigo || "").trim();
-	if (!codigoConsultavel(codigo)) return { opcoes: [], respondeu: false };
+	if (!codigoConsultavel(codigo) || codigoInterno(codigo)) return { opcoes: [], respondeu: false };
 	if (opcoesGuardadas.has(codigo)) return { opcoes: opcoesGuardadas.get(codigo), respondeu: true };
 	if (typeof navigator !== "undefined" && navigator.onLine === false) return { opcoes: [], respondeu: false };
 	const base = intermediario("produto");
@@ -384,6 +395,7 @@ const BASES_OFF = [
  * @returns {Promise<{ nome: string, codigo: string, fonte: string, distancia: number }[]>} do mais plausível ao menos
  */
 export async function buscarNomesParecidos(codigo, { sinal, limite = 8 } = {}) {
+	if (codigoInterno(codigo)) return [];
 	codigo = String(codigo || "").trim();
 	if (!codigoConsultavel(codigo)) return [];
 	if (parecidosGuardados.has(codigo)) return parecidosGuardados.get(codigo).slice(0, limite);

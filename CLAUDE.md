@@ -119,7 +119,7 @@ Se um mesmo erro se repetir, atualize esta skill com a verificação que teria e
 3. **Versão dos arquivos**: trocar `?v=AAAAMMDD-NN` em **todas** as ocorrências do `index.html` (importmap e tags) a cada publicação.
 4. **Testar antes de publicar**: sintaxe (`node --check`), fluxo afetado no navegador (Playwright com o Chromium em `/opt/pw-browsers`), celular (390 px) e computador (1280 px), sem rolagem lateral. Mudanças no intermediário: testar com a rede real quando possível.
 5. **Publicar**: commit → push na branch de trabalho → PR → marcar como pronto → **merge automático** (preferência do dono).
-6. Mudou `docs/intermediario.js`? **Avisar o dono** que é preciso colar o código novo no Worker da Cloudflare. Mudou a regra de resultados? Trocar a versão da chave de cache (`produtoN/`, `buscaN/`).
+6. Mudou `docs/intermediario.js`? Trocar a constante `VERSAO`, **avisar o dono** que é preciso colar o código novo no Worker da Cloudflare. Mudou a regra de resultados? Trocar a versão da chave de cache (`produtoN/`, `buscaN/`).
 
 ## Segurança (nunca violar)
 

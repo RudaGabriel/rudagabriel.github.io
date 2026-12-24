@@ -278,7 +278,7 @@ As fotos encontradas são baixadas **uma única vez** e guardadas no aparelho (I
 4. Coloque o endereço do Worker em `config-busca.js` (`intermediario: "https://…workers.dev"`).
 
 ### Testar (pela barra de endereço do navegador)
-- `https://SEU-WORKER.workers.dev/status` → mostra cada base como `ativa`, `sem chave` ou `pausada até meia-noite` (nunca mostra as chaves).
+- `https://SEU-WORKER.workers.dev/status` → mostra a versão publicada (`versao`, que deve ser igual à constante `VERSAO` de `docs/intermediario.js`) e cada base como `ativa`, `sem chave` ou `pausada até meia-noite` (nunca mostra as chaves).
 - `https://SEU-WORKER.workers.dev/produto?gtin=7891000100103` → nome, marca, foto e qual base achou.
 - `https://SEU-WORKER.workers.dev/busca?q=arroz tio joao` → produtos com foto encontrados pelo nome.
 - `https://SEU-WORKER.workers.dev/lojas?gtin=7898019864316` → o que cada loja respondeu (diagnóstico).
